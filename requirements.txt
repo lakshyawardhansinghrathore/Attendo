@@ -1,24 +1,19 @@
-streamlit
-# Utilitites 
-numpy
-pandas
+streamlit==1.63.0
+# Utilities
+numpy==2.4.6
+pandas==3.0.5
 
 # FACE RECOGNITION
-scikit-learn
-dlib-bin
+scikit-learn==1.9.1
+dlib-bin==20.0.1
 git+https://github.com/ageitgey/face_recognition_models
-setuptools<70.0.0
+setuptools==69.5.1
 
+supabase==2.31.0
+bcrypt==5.0.0
 
-supabase
-bcrypt
+segno==1.6.6
+pillow==12.3.0
 
-
-
-segno
-pillow
-
-
-
-librosa
-resemblyzer
+librosa==0.11.0
+resemblyzer==0.1.4
