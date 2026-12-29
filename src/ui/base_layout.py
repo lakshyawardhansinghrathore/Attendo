@@ -33,6 +33,26 @@ def style_background_dashboard():
 
                 .stApp {
                     background: #E0E3FF !important;
+                    color: #1e293b !important;
+                }
+
+                [data-testid="stMain"] [data-testid="stHeading"] h1,
+                [data-testid="stMain"] [data-testid="stHeading"] h2,
+                [data-testid="stMain"] [data-testid="stHeading"] h3,
+                [data-testid="stMain"] [data-testid="stHeading"] h4,
+                [data-testid="stMain"] [data-testid="stHeading"] h5,
+                [data-testid="stMain"] [data-testid="stHeading"] h6,
+                [data-testid="stMain"] [data-testid="stHeading"] [data-heading-text] {
+                    color: #1e293b !important;
+                }
+
+                [data-testid="stMain"] [data-testid="stWidgetLabel"],
+                [data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+                [data-testid="stMain"] [data-testid="stWidgetLabel"] span,
+                [data-testid="stMain"] [data-testid="stCaptionContainer"],
+                [data-testid="stMain"] [data-testid="stCaptionContainer"] p,
+                [data-testid="stMain"] [data-testid="stAlert"] p {
+                    color: #1e293b !important;
                 }
 
         </style>  
