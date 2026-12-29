@@ -1,3 +1,4 @@
+import logging
 import streamlit as st
 
 from src.ui.base_layout import style_background_dashboard, style_base_layout
@@ -5,7 +6,14 @@ from src.ui.base_layout import style_background_dashboard, style_base_layout
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
 from src.components.subject_card import subject_card
-from src.database.db import check_teacher_exists, create_teacher, teacher_login, get_teacher_subjects, get_attendance_for_teacher
+from src.database.db import (
+    check_teacher_exists,
+    create_teacher,
+    teacher_login,
+    get_teacher_subjects,
+    get_attendance_for_teacher,
+    get_subject_enrolled_students,
+)
 from src.components.dialog_create_subject import create_subject_dialog
 from src.components.dialog_share_subject import share_subject_dialog
 from src.components.dialog_add_photo import add_photos_dialog
@@ -18,10 +26,11 @@ from datetime import datetime
 
 import pandas as pd
 
-from src.database.config import supabase
-
-
 from src.components.dialog_voice_attendance import voice_attendance_dialog
+
+logger = logging.getLogger(__name__)
+
+
 def teacher_screen():
 
     style_background_dashboard()
@@ -161,8 +170,7 @@ def teacher_tab_take_attendance():
 
                             all_detected_ids.setdefault(student_id, []).append(f"Photo {idx+1}")
 
-                enrolled_res = supabase.table('subject_students').select("*, students(*)").eq('subject_id',selected_subject_id ).execute()
-                enrolled_students = enrolled_res.data
+                enrolled_students = get_subject_enrolled_students(selected_subject_id)
 
                 if not enrolled_students:
                     st.warning('No students enrolled in this course')
@@ -192,7 +200,7 @@ def teacher_tab_take_attendance():
                             'is_present': bool(is_present)
                         })
 
-                attendance_result_dialog(pd.DataFrame(results), attendance_to_log)
+                    attendance_result_dialog(pd.DataFrame(results), attendance_to_log)
 
     with c3:
         if st.button('Use Voice Attendance', type='primary', width='stretch', icon=':material/mic:'):
@@ -251,6 +259,7 @@ def teacher_tab_attendance_records():
     records = get_attendance_for_teacher(teacher_id)
 
     if not records:
+        st.info("No attendance records found yet.")
         return
     
     data = []
@@ -366,9 +375,10 @@ def teacher_tab_analytics():
 
 
 def login_teacher(username, password):
+    username = (username or "").strip()
     if not username or not password:
         return False
-    
+
     teacher = teacher_login(username, password)
 
     if teacher:
@@ -414,14 +424,22 @@ def teacher_screen_login():
     with btnc2:
         if st.button('Register Instead', type="primary", icon=':material/passkey:', width='stretch'):
             st.session_state.teacher_login_type = 'register'
+            st.rerun()
 
     footer_dashboard()
 
 
 
 def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_confirm):
+    teacher_username = (teacher_username or "").strip().lower()
+    teacher_name = (teacher_name or "").strip()
+
     if not teacher_username or not teacher_name or not teacher_pass:
         return False, "All Fields are required!"
+    if len(teacher_username) < 3 or any(c.isspace() for c in teacher_username):
+        return False, "Username must be at least 3 characters with no spaces"
+    if len(teacher_pass) < 6:
+        return False, "Password must be at least 6 characters long"
     if check_teacher_exists(teacher_username):
         return False, "Username already taken"
     if teacher_pass != teacher_pass_confirm:
@@ -430,7 +448,8 @@ def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_
     try:
         create_teacher(teacher_username, teacher_pass, teacher_name)
         return True, "Sucessfully Created! Login Now"
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to register teacher '%s'", teacher_username)
         return False, "Unexpected Error!"
     
 
@@ -479,5 +498,6 @@ def teacher_screen_register():
     with btnc2:
         if st.button('Login Instead', type="primary", icon=':material/passkey:', width='stretch'):
             st.session_state.teacher_login_type = 'login'
+            st.rerun()
 
     footer_dashboard()
